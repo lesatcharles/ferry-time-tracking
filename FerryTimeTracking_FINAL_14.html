@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inter Island Boat Services - Employee Clock System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body, #root {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            padding: 1.5rem;
+        }
+
+        .max-w-md { max-width: 28rem; margin: 0 auto; }
+        .max-w-6xl { max-width: 72rem; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-content h1 {
+            font-size: 1.875rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-content p {
+            color: #93c5fd;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #1d4ed8;
+        }
+
+        .btn-success {
+            background-color: #16a34a;
+            color: white;
+            font-size: 0.875rem;
+            padding: 0.75rem;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: #15803d;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+            font-size: 0.875rem;
+            padding: 0.75rem;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: #b91c1c;
+        }
+
+        .btn-edit {
+            background-color: #f59e0b;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .btn-edit:hover:not(:disabled) {
+            background-color: #d97706;
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #334155;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .card-title {
+            color: #93c5fd;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-dot {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.active {
+            background-color: #22c55e;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.inactive {
+            background-color: #ef4444;
+        }
+
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            color: #93c5fd;
+            font-weight: bold;
+        }
+
+        .hours-large {
+            font-size: 2.25rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1;
+        }
+
+        .hours-subtitle {
+            color: #60a5fa;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background-color: rgba(15, 23, 42, 0.5);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #93c5fd;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            color: white;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-large {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-large:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .btn-large:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-clock-in {
+            background-color: #16a34a;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-clock-out {
+            background-color: #dc2626;
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-break-start {
+            background-color: #ca8a04;
+            box-shadow: 0 0 20px rgba(202, 138, 4, 0.3);
+        }
+
+        .btn-break-end {
+            background-color: #2563eb;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .select {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .input {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .textarea {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            height: 5rem;
+            resize: vertical;
+        }
+
+        .entry-log {
+            max-height: 16rem;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            background-color: #0f172a;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .log-entry-type {
+            color: #93c5fd;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+
+        .log-entry-time {
+            color: white;
+            font-family: 'Courier New', monospace;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .alert-info {
+            background-color: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background-color: #0f172a;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .table th {
+            color: #93c5fd;
+            font-weight: 700;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .table td {
+            color: white;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .table tr:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .status-ok {
+            color: #22c55e;
+            background-color: rgba(34, 197, 94, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .status-review {
+            color: #facc15;
+            background-color: rgba(202, 138, 4, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .anomaly-card {
+            background-color: rgba(202, 138, 4, 0.1);
+            border: 1px solid rgba(202, 138, 4, 0.5);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .anomaly-title {
+            color: #facc15;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .anomaly-list {
+            list-style: none;
+            color: #fed7aa;
+            font-size: 0.875rem;
+        }
+
+        .anomaly-list li {
+            margin-bottom: 0.25rem;
+        }
+
+        .export-section {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.5) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .export-title {
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-content h1 {
+                font-size: 1.5rem;
+            }
+
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .table {
+                font-size: 0.875rem;
+            }
+
+            .table th, .table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+
+        /* Custom Calendar Picker Styles */
+        .calendar-picker {
+            position: absolute;
+            background: #0f172a;
+            border: 2px solid #3b82f6;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 320px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .calendar-header button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .calendar-header button:hover {
+            background: #2563eb;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            color: #93c5fd;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.5rem;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            background: #1e293b;
+            color: #d1d5db;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+
+        .calendar-day:hover:not(.disabled) {
+            background: rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .calendar-day.today {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .calendar-day.selected {
+            background: #3b82f6;
+            color: white;
+            font-weight: bold;
+        }
+
+        .calendar-day.disabled {
+            color: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+        function TimeTrackingApp() {
+            // =====================
+            // STATE MANAGEMENT
+            // =====================
+            const [mode, setMode] = useState('employee');
+            const [selectedEmployee, setSelectedEmployee] = useState('');
+            const [employees, setEmployees] = useState(() => {
+                const stored = localStorage.getItem('timeTrackingEmployees');
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch {
+                        return [];
+                    }
+                }
+                return [];
+            });
+
+            const [newEmployeeName, setNewEmployeeName] = useState('');
+            const [showAddEmployee, setShowAddEmployee] = useState(false);
+            const [editingEmployee, setEditingEmployee] = useState(null);
+            const [editingName, setEditingName] = useState('');
+
+            const [allTimeEntries, setAllTimeEntries] = useState(() => {
+                const stored = localStorage.getItem('timeTrackingEntries');
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch {
+                        return {};
+                    }
+                }
+                return {};
+            });
+
+            const [isOnBreak, setIsOnBreak] = useState(false);
+            const [manualEntryMode, setManualEntryMode] = useState(false);
+            const [manualFormData, setManualFormData] = useState({
+                date: new Date().toISOString().split('T')[0],
+                clockIn: '09:00',
+                clockOut: '17:00',
+                breakStart: '',
+                breakEnd: '',
+                notes: ''
+            });
+
+            const [exportEmail, setExportEmail] = useState('');
+            const [showEmailInput, setShowEmailInput] = useState(false);
+            const [selectedManagerEmployee, setSelectedManagerEmployee] = useState('');
+            const [editingEntry, setEditingEntry] = useState(null);
+            const [editingEntryData, setEditingEntryData] = useState({});
+            
+            // Time display with ref to avoid re-renders
+            const timeDisplayRef = useRef(null);
+            const [showCalendar, setShowCalendar] = useState(false);
+            const [, setTimeRefresh] = useState(0);
+
+            // Update time display WITHOUT causing React re-renders
+            useEffect(() => {
+                const updateTime = () => {
+                    if (timeDisplayRef.current) {
+                        const now = new Date();
+                        const hours = String(now.getHours()).padStart(2, '0');
+                        const minutes = String(now.getMinutes()).padStart(2, '0');
+                        const seconds = String(now.getSeconds()).padStart(2, '0');
+                        timeDisplayRef.current.textContent = `${hours}:${minutes}:${seconds}`;
+                    }
+                };
+
+                // Update immediately
+                updateTime();
+
+                // Then update every second
+                const interval = setInterval(updateTime, 1000);
+                return () => clearInterval(interval);
+            }, []);
+
+            // =====================
+            // PAY PERIOD CALCULATION
+            // =====================
+            const getPayPeriod = useCallback((date = new Date()) => {
+                // First pay period: May 24, 2026 to June 6, 2026
+                const payPeriodStart = new Date(2026, 4, 24); // May 24, 2026
+                payPeriodStart.setHours(0, 0, 0, 0);
+
+                // Calculate which pay period the date falls into
+                const daysSinceStart = Math.floor((date - payPeriodStart) / (1000 * 60 * 60 * 24));
+                const payPeriodNumber = Math.floor(daysSinceStart / 14);
+                
+                // Calculate start of current pay period
+                const startOfPeriod = new Date(payPeriodStart);
+                startOfPeriod.setDate(payPeriodStart.getDate() + (payPeriodNumber * 14));
+
+                // Calculate end of period (14 days = 13 days ahead)
+                const endOfPeriod = new Date(startOfPeriod);
+                endOfPeriod.setDate(startOfPeriod.getDate() + 13);
+
+                return {
+                    start: startOfPeriod,
+                    end: endOfPeriod,
+                    label: `Pay Period (${startOfPeriod.toLocaleDateString()} - ${endOfPeriod.toLocaleDateString()})`
+                };
+            }, []);
+
+            const currentPayPeriod = useMemo(() => getPayPeriod(), [getPayPeriod]);
+
+            // =====================
+            // EMPLOYEE MANAGEMENT
+            // =====================
+            const getEmployeeEntries = useCallback((employee) => {
+                if (!allTimeEntries[employee]) {
+                    return [];
+                }
+                return allTimeEntries[employee];
+            }, [allTimeEntries]);
+
+            const addEmployee = useCallback(() => {
+                if (newEmployeeName.trim() && !employees.includes(newEmployeeName.trim())) {
+                    const updated = [...employees, newEmployeeName.trim()].sort();
+                    setEmployees(updated);
+                    localStorage.setItem('timeTrackingEmployees', JSON.stringify(updated));
+                    setNewEmployeeName('');
+                    setShowAddEmployee(false);
+                }
+            }, [newEmployeeName, employees]);
+
+            const deleteEmployee = useCallback((empName) => {
+                if (confirm(`Are you sure you want to delete ${empName}? Their time entries will be kept in the system.`)) {
+                    const updated = employees.filter(e => e !== empName);
+                    setEmployees(updated);
+                    localStorage.setItem('timeTrackingEmployees', JSON.stringify(updated));
+                    if (selectedEmployee === empName) {
+                        setSelectedEmployee('');
+                    }
+                }
+            }, [employees, selectedEmployee]);
+
+            const updateEmployeeName = useCallback((oldName, newName) => {
+                if (!newName.trim() || oldName === newName) {
+                    setEditingEmployee(null);
+                    setEditingName('');
+                    return;
+                }
+
+                if (employees.includes(newName.trim())) {
+                    alert('This employee name already exists!');
+                    return;
+                }
+
+                // Update in employees list
+                const updated = employees.map(e => e === oldName ? newName.trim() : e).sort();
+                setEmployees(updated);
+                localStorage.setItem('timeTrackingEmployees', JSON.stringify(updated));
+
+                // Update in time entries
+                const newEntries = { ...allTimeEntries };
+                if (newEntries[oldName]) {
+                    newEntries[newName.trim()] = newEntries[oldName];
+                    delete newEntries[oldName];
+                    setAllTimeEntries(newEntries);
+                    localStorage.setItem('timeTrackingEntries', JSON.stringify(newEntries));
+                }
+
+                if (selectedEmployee === oldName) {
+                    setSelectedEmployee(newName.trim());
+                }
+
+                setEditingEmployee(null);
+                setEditingName('');
+            }, [employees, allTimeEntries, selectedEmployee]);
+
+            const getTodayEntries = useCallback(() => {
+                if (!selectedEmployee) return [];
+                const today = new Date().toISOString().split('T')[0];
+                return getEmployeeEntries(selectedEmployee).filter(e => e.date === today);
+            }, [selectedEmployee, getEmployeeEntries]);
+
+            const addClockEntry = useCallback((type) => {
+                if (!selectedEmployee) return;
+
+                const now = new Date();
+                const today = now.toISOString().split('T')[0];
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const time = `${hours}:${minutes}:${seconds}`;
+
+                const newEntry = {
+                    id: `${Date.now()}-${Math.random()}`,
+                    date: today,
+                    type: type,
+                    time: time,
+                    timestamp: now.toISOString(),
+                    entryMethod: 'automatic',
+                    approvalStatus: 'approved'
+                };
+
+                const currentEntries = getEmployeeEntries(selectedEmployee);
+                const updated = [...currentEntries, newEntry];
+                const newAllEntries = { ...allTimeEntries, [selectedEmployee]: updated };
+                setAllTimeEntries(newAllEntries);
+                localStorage.setItem('timeTrackingEntries', JSON.stringify(newAllEntries));
+
+                if (type === 'breakStart') {
+                    setIsOnBreak(true);
+                } else if (type === 'breakEnd') {
+                    setIsOnBreak(false);
+                }
+            }, [selectedEmployee, getEmployeeEntries, allTimeEntries]);
+
+            const addManualEntry = useCallback(() => {
+                if (!selectedEmployee) return;
+                if (!manualFormData.date || !manualFormData.clockIn || !manualFormData.clockOut) {
+                    alert('Please fill in date, clock in, and clock out times');
+                    return;
+                }
+
+                const entries = [];
+                const entryId = `manual-${Date.now()}`;
+
+                entries.push({
+                    id: `${entryId}-in`,
+                    date: manualFormData.date,
+                    type: 'clockIn',
+                    time: manualFormData.clockIn,
+                    timestamp: new Date().toISOString(),
+                    entryMethod: 'manual',
+                    approvalStatus: 'pending',
+                    notes: manualFormData.notes
+                });
+
+                entries.push({
+                    id: `${entryId}-out`,
+                    date: manualFormData.date,
+                    type: 'clockOut',
+                    time: manualFormData.clockOut,
+                    timestamp: new Date().toISOString(),
+                    entryMethod: 'manual',
+                    approvalStatus: 'pending',
+                    notes: manualFormData.notes
+                });
+
+                if (manualFormData.breakStart) {
+                    entries.push({
+                        id: `${entryId}-bs`,
+                        date: manualFormData.date,
+                        type: 'breakStart',
+                        time: manualFormData.breakStart,
+                        timestamp: new Date().toISOString(),
+                        entryMethod: 'manual',
+                        approvalStatus: 'pending',
+                        notes: manualFormData.notes
+                    });
+                }
+
+                if (manualFormData.breakEnd) {
+                    entries.push({
+                        id: `${entryId}-be`,
+                        date: manualFormData.date,
+                        type: 'breakEnd',
+                        time: manualFormData.breakEnd,
+                        timestamp: new Date().toISOString(),
+                        entryMethod: 'manual',
+                        approvalStatus: 'pending',
+                        notes: manualFormData.notes
+                    });
+                }
+
+                const currentEntries = getEmployeeEntries(selectedEmployee);
+                const updated = [...currentEntries, ...entries];
+                const newAllEntries = { ...allTimeEntries, [selectedEmployee]: updated };
+                setAllTimeEntries(newAllEntries);
+                localStorage.setItem('timeTrackingEntries', JSON.stringify(newAllEntries));
+
+                setManualEntryMode(false);
+                setManualFormData({
+                    date: new Date().toISOString().split('T')[0],
+                    clockIn: '09:00',
+                    clockOut: '17:00',
+                    breakStart: '',
+                    breakEnd: '',
+                    notes: ''
+                });
+            }, [selectedEmployee, manualFormData, getEmployeeEntries, allTimeEntries]);
+
+            const deleteEntry = useCallback((employee, entryId) => {
+                const updated = getEmployeeEntries(employee).filter(e => e.id !== entryId);
+                const newAllEntries = { ...allTimeEntries, [employee]: updated };
+                setAllTimeEntries(newAllEntries);
+                localStorage.setItem('timeTrackingEntries', JSON.stringify(newAllEntries));
+            }, [getEmployeeEntries, allTimeEntries]);
+
+            const approveManualEntry = useCallback((employee, entryId) => {
+                const entries = getEmployeeEntries(employee);
+                const updated = entries.map(e => 
+                    e.id === entryId ? { ...e, approvalStatus: 'approved' } : e
+                );
+                const newAllEntries = { ...allTimeEntries, [employee]: updated };
+                setAllTimeEntries(newAllEntries);
+                localStorage.setItem('timeTrackingEntries', JSON.stringify(newAllEntries));
+            }, [getEmployeeEntries, allTimeEntries]);
+
+            const startEditingEntry = useCallback((entry) => {
+                setEditingEntry(entry.id);
+                setEditingEntryData({
+                    time: entry.time,
+                    notes: entry.notes || ''
+                });
+            }, []);
+
+            const saveEditedEntry = useCallback((employee, entryId) => {
+                const entries = getEmployeeEntries(employee);
+                const updated = entries.map(e => 
+                    e.id === entryId ? { ...e, time: editingEntryData.time, notes: editingEntryData.notes } : e
+                );
+                const newAllEntries = { ...allTimeEntries, [employee]: updated };
+                setAllTimeEntries(newAllEntries);
+                localStorage.setItem('timeTrackingEntries', JSON.stringify(newAllEntries));
+                setEditingEntry(null);
+                setEditingEntryData({});
+            }, [getEmployeeEntries, allTimeEntries, editingEntryData]);
+
+            const cancelEditingEntry = useCallback(() => {
+                setEditingEntry(null);
+                setEditingEntryData({});
+            }, []);
+
+            // =====================
+            // CALCULATIONS
+            // =====================
+            const calculateDayHours = useCallback((entries, date) => {
+                const dayEntries = entries.filter(e => e.date === date);
+                if (dayEntries.length === 0) return { total: 0, clockIn: '-', clockOut: '-', breakTime: '0.00' };
+
+                const clockIns = dayEntries.filter(e => e.type === 'clockIn').sort((a, b) => a.time.localeCompare(b.time));
+                const clockOuts = dayEntries.filter(e => e.type === 'clockOut').sort((a, b) => a.time.localeCompare(b.time));
+                const breakStarts = dayEntries.filter(e => e.type === 'breakStart').sort((a, b) => a.time.localeCompare(b.time));
+                const breakEnds = dayEntries.filter(e => e.type === 'breakEnd').sort((a, b) => a.time.localeCompare(b.time));
+
+                let totalMinutes = 0;
+                for (let i = 0; i < clockIns.length; i++) {
+                    const inTime = new Date(`2000-01-01 ${clockIns[i].time}`);
+                    const outTime = i < clockOuts.length ? new Date(`2000-01-01 ${clockOuts[i].time}`) : new Date();
+                    totalMinutes += (outTime - inTime) / (1000 * 60);
+                }
+
+                let breakMinutes = 0;
+                for (let i = 0; i < breakStarts.length; i++) {
+                    const start = new Date(`2000-01-01 ${breakStarts[i].time}`);
+                    const end = i < breakEnds.length ? new Date(`2000-01-01 ${breakEnds[i].time}`) : new Date();
+                    breakMinutes += (end - start) / (1000 * 60);
+                }
+
+                const hours = ((totalMinutes - breakMinutes) / 60).toFixed(2);
+                return {
+                    total: parseFloat(hours),
+                    clockIn: clockIns[0]?.time || '-',
+                    clockOut: clockOuts[clockOuts.length - 1]?.time || '-',
+                    breakTime: (breakMinutes / 60).toFixed(2)
+                };
+            }, []);
+
+            const calculatePayPeriodHours = useCallback((employee, period) => {
+                const entries = getEmployeeEntries(employee);
+                const periodEntries = entries.filter(e => {
+                    const entryDate = new Date(e.date);
+                    return entryDate >= period.start && entryDate <= period.end;
+                });
+
+                const uniqueDates = [...new Set(periodEntries.map(e => e.date))];
+                let totalHours = 0;
+
+                uniqueDates.forEach(date => {
+                    totalHours += calculateDayHours(periodEntries, date).total;
+                });
+
+                return totalHours.toFixed(2);
+            }, [getEmployeeEntries, calculateDayHours]);
+
+            const detectAnomalies = useCallback((employee, period) => {
+                const entries = getEmployeeEntries(employee);
+                const anomalies = [];
+
+                const pendingEntries = entries.filter(e => e.approvalStatus === 'pending');
+                if (pendingEntries.length > 0) {
+                    anomalies.push({ type: 'pending_approval', count: pendingEntries.length });
+                }
+
+                const periodEntries = entries.filter(e => {
+                    const entryDate = new Date(e.date);
+                    return entryDate >= period.start && entryDate <= period.end;
+                });
+
+                const uniqueDates = [...new Set(periodEntries.map(e => e.date))];
+                uniqueDates.forEach(date => {
+                    const dayHours = calculateDayHours(periodEntries, date).total;
+                    if (dayHours === 0) {
+                        anomalies.push({ type: 'zero_hours', date });
+                    }
+                });
+
+                const withoutClockOut = periodEntries.filter(e => e.type === 'clockIn').filter(cin => 
+                    !periodEntries.find(e => e.date === cin.date && e.type === 'clockOut')
+                );
+                if (withoutClockOut.length > 0) {
+                    anomalies.push({ type: 'missing_clock_out', count: withoutClockOut.length });
+                }
+
+                const manualEntries = entries.filter(e => 
+                    e.entryMethod === 'manual' && 
+                    new Date(e.date) >= period.start && 
+                    new Date(e.date) <= period.end
+                );
+                if (manualEntries.length > 0) {
+                    anomalies.push({ type: 'manual_entries', count: manualEntries.length });
+                }
+
+                return anomalies;
+            }, [getEmployeeEntries, calculateDayHours]);
+
+            // =====================
+            // EXCEL EXPORT
+            // =====================
+            const generateExcelData = useCallback(() => {
+                const rows = [
+                    ['INTER ISLAND BOAT SERVICES - EMPLOYEE CLOCK SYSTEM', '', '', '', '', '', '', '', ''],
+                    [currentPayPeriod.label, '', '', '', '', '', '', '', ''],
+                    ['Export Date:', new Date().toLocaleDateString(), '', '', '', '', '', '', ''],
+                    [],
+                    ['Employee Name', 'Date', 'Clock In', 'Clock Out', 'Break Start', 'Break End', 'Total Hours', 'Entry Type', 'Notes']
+                ];
+
+                employees.forEach(emp => {
+                    const entries = getEmployeeEntries(emp);
+                    const periodEntries = entries.filter(e => {
+                        const entryDate = new Date(e.date);
+                        return entryDate >= currentPayPeriod.start && entryDate <= currentPayPeriod.end;
+                    });
+
+                    const uniqueDates = [...new Set(periodEntries.map(e => e.date))].sort();
+
+                    if (uniqueDates.length === 0) {
+                        rows.push([emp, 'No entries', '', '', '', '', '0.00', '', '']);
+                    } else {
+                        uniqueDates.forEach((date, idx) => {
+                            const dayHours = calculateDayHours(periodEntries, date);
+                            const dayEntries = periodEntries.filter(e => e.date === date);
+                            const manualCount = dayEntries.filter(e => e.entryMethod === 'manual').length;
+                            const entryType = manualCount > 0 ? 'Manual' : 'Automatic';
+                            const notes = dayEntries.filter(e => e.notes).map(e => e.notes).join('; ') || '';
+
+                            rows.push([
+                                idx === 0 ? emp : '',
+                                date,
+                                dayHours.clockIn,
+                                dayHours.clockOut,
+                                dayEntries.find(e => e.type === 'breakStart')?.time || '',
+                                dayEntries.find(e => e.type === 'breakEnd')?.time || '',
+                                dayHours.total,
+                                entryType,
+                                notes
+                            ]);
+                        });
+                    }
+
+                    const totalHours = calculatePayPeriodHours(emp, currentPayPeriod);
+                    rows.push([emp + ' - Period Total', '', '', '', '', '', totalHours, '', '']);
+                    rows.push([]);
+                });
+
+                return rows;
+            }, [employees, currentPayPeriod, getEmployeeEntries, calculateDayHours, calculatePayPeriodHours]);
+
+            const downloadExcel = useCallback(() => {
+                const rows = generateExcelData();
+                let csv = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `TimeTracking_Payroll_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }, [generateExcelData]);
+
+            const todayEntries = useMemo(() => getTodayEntries(), [getTodayEntries]);
+            const dayHoursData = useMemo(() => {
+                if (todayEntries.length === 0) {
+                    return { total: 0, clockIn: '-', clockOut: '-', breakTime: '0.00' };
+                }
+                return calculateDayHours(todayEntries, new Date().toISOString().split('T')[0]);
+            }, [todayEntries, calculateDayHours]);
+
+            const lastEntry = todayEntries.length > 0 ? todayEntries[todayEntries.length - 1] : null;
+            const isClocked = lastEntry?.type === 'clockIn';
+
+            // =====================
+            // EMPLOYEE VIEW
+            // =====================
+            const EmployeeView = () => {
+                return (
+                    <div className="container">
+                        <div className="max-w-md">
+                            {/* Header */}
+                            <div className="header">
+                                <div className="header-content">
+                                    <h1>INTER ISLAND BOAT SERVICES</h1>
+                                    <p>Employee Clock System</p>
+                                </div>
+                                <button className="btn btn-primary" onClick={() => setMode('manager')}>
+                                    Manager
+                                </button>
+                            </div>
+
+                            {/* Employee Selection */}
+                            <div className="card">
+                                <div className="card-title">Select Employee</div>
+                                <select
+                                    value={selectedEmployee}
+                                    onChange={(e) => setSelectedEmployee(e.target.value)}
+                                    className="select"
+                                >
+                                    <option value="">Choose your name...</option>
+                                    {employees.map(emp => (
+                                        <option key={emp} value={emp}>{emp}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {selectedEmployee ? (
+                                <>
+                                    {/* Current Status */}
+                                    <div className="card">
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                                <div className={`status-dot ${isClocked ? 'active' : 'inactive'}`}></div>
+                                                <span style={{ color: isClocked ? '#22c55e' : '#ef4444', fontWeight: '600' }}>
+                                                    {isClocked ? 'CLOCKED IN' : 'CLOCKED OUT'}
+                                                </span>
+                                            </div>
+                                            <div className="time-display" ref={timeDisplayRef}>
+                                                --:--:--
+                                            </div>
+                                        </div>
+
+                                        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', borderRadius: '0.5rem', padding: '1rem', marginBottom: '1rem' }}>
+                                            <div className="card-title">Today's Hours</div>
+                                            <div className="hours-large">{dayHoursData.total.toFixed(1)}</div>
+                                            <div className="hours-subtitle">Break time: {dayHoursData.breakTime}h</div>
+                                        </div>
+
+                                        <div className="stats-grid">
+                                            <div className="stat-box">
+                                                <div className="stat-label">IN</div>
+                                                <div className="stat-value">{dayHoursData.clockIn}</div>
+                                            </div>
+                                            <div className="stat-box">
+                                                <div className="stat-label">OUT</div>
+                                                <div className="stat-value">{dayHoursData.clockOut}</div>
+                                            </div>
+                                            <div className="stat-box">
+                                                <div className="stat-label">BREAK</div>
+                                                <div className="stat-value">{dayHoursData.breakTime}h</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Manual Entry Form - Always Visible */}
+                                    <div className="card">
+                                        <h3 style={{ color: 'white', fontWeight: 'bold', marginBottom: '1.5rem' }}>📋 Log Work Hours</h3>
+                                        
+                                        {/* Check for existing entries on selected date */}
+                                        {(() => {
+                                            if (!selectedEmployee) return null;
+                                            const allEntries = getEmployeeEntries(selectedEmployee);
+                                            const existingEntries = allEntries.filter(e => e.date === manualFormData.date);
+                                            if (existingEntries.length > 0) {
+                                                return (
+                                                    <div style={{ marginBottom: '1.5rem', padding: '1rem', backgroundColor: 'rgba(220, 38, 38, 0.15)', borderRadius: '0.5rem', borderLeft: '4px solid #dc2626' }}>
+                                                        <p style={{ color: '#fca5a5', fontSize: '0.875rem', margin: '0 0 0.75rem 0', fontWeight: 'bold' }}>
+                                                            ⚠️ WARNING: You already have entries for {manualFormData.date}
+                                                        </p>
+                                                        <div style={{ marginBottom: '0.75rem', paddingLeft: '1rem' }}>
+                                                            {existingEntries.map(e => (
+                                                                <p key={e.id} style={{ color: '#fecaca', fontSize: '0.75rem', margin: '0.25rem 0' }}>
+                                                                    • {e.time} ({e.type})
+                                                                </p>
+                                                            ))}
+                                                        </div>
+                                                        <p style={{ color: '#fecaca', fontSize: '0.875rem', margin: '0.5rem 0 0 0' }}>
+                                                            ➡️ <strong>DELETE the old entry first</strong> (scroll down to "All Your Entries"), then enter the correct times above.
+                                                        </p>
+                                                        <p style={{ color: '#fecaca', fontSize: '0.75rem', margin: '0.5rem 0 0 0' }}>
+                                                            OR click the button below to delete all entries for this date:
+                                                        </p>
+                                                        <button
+                                                            onClick={() => {
+                                                                if (confirm('Delete all ' + existingEntries.length + ' entries for ' + manualFormData.date + '?')) {
+                                                                    existingEntries.forEach(e => {
+                                                                        deleteEntry(selectedEmployee, e.id);
+                                                                    });
+                                                                    alert('✓ Old entries deleted. Now you can save the correct times.');
+                                                                }
+                                                            }}
+                                                            className="btn btn-danger"
+                                                            style={{ marginTop: '0.5rem', fontSize: '0.875rem', padding: '0.5rem 1rem' }}
+                                                        >
+                                                            🗑️ Delete Old Entries for This Date
+                                                        </button>
+                                                    </div>
+                                                );
+                                            }
+                                            return null;
+                                        })()}
+                                        
+                                        <div style={{ marginBottom: '1.5rem', padding: '1rem', backgroundColor: 'rgba(34, 197, 94, 0.15)', borderRadius: '0.5rem', borderLeft: '4px solid #22c55e' }}>
+                                            <p style={{ color: '#86efac', fontSize: '0.875rem', margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>
+                                                ✓ How to enter hours for ANY day (past or today):
+                                            </p>
+                                            <p style={{ color: '#a7f3d0', fontSize: '0.875rem', margin: '0.25rem 0', marginLeft: '1rem' }}>
+                                                1️⃣ <strong>CLICK the Date field</strong> to pick a day
+                                            </p>
+                                            <p style={{ color: '#a7f3d0', fontSize: '0.875rem', margin: '0.25rem 0', marginLeft: '1rem' }}>
+                                                2️⃣ Check if old entries appear (red warning box)
+                                            </p>
+                                            <p style={{ color: '#a7f3d0', fontSize: '0.875rem', margin: '0.25rem 0', marginLeft: '1rem' }}>
+                                                3️⃣ If yes → Delete old entries first
+                                            </p>
+                                            <p style={{ color: '#a7f3d0', fontSize: '0.875rem', margin: '0.25rem 0', marginLeft: '1rem' }}>
+                                                4️⃣ Enter the correct times
+                                            </p>
+                                            <p style={{ color: '#a7f3d0', fontSize: '0.875rem', margin: '0.25rem 0', marginLeft: '1rem' }}>
+                                                5️⃣ Click "Save These Hours"
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <div style={{ marginBottom: '1.25rem', position: 'relative' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    📅 DATE - CLICK TO OPEN CALENDAR
+                                                </label>
+                                                <button
+                                                    onClick={() => setShowCalendar(!showCalendar)}
+                                                    className="input"
+                                                    style={{ fontSize: '1rem', padding: '0.75rem', cursor: 'pointer', width: '100%', textAlign: 'left', border: '1px solid rgba(59, 130, 246, 0.3)', background: '#0f172a', color: 'white' }}
+                                                >
+                                                    📅 {manualFormData.date}
+                                                </button>
+                                                <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.5rem' }}>
+                                                    👉 Click the button above to open calendar
+                                                </p>
+
+                                                {/* Custom Calendar Picker */}
+                                                {showCalendar && (
+                                                    <div className="calendar-picker">
+                                                        {(() => {
+                                                            const [year, month, day] = manualFormData.date.split('-').map(Number);
+                                                            const currentDate = new Date(year, month - 1, day);
+                                                            const firstDay = new Date(year, month - 1, 1);
+                                                            const lastDay = new Date(year, month, 0);
+                                                            const daysInMonth = lastDay.getDate();
+                                                            const startingDayOfWeek = firstDay.getDay();
+
+                                                            const prevMonth = () => {
+                                                                const newDate = new Date(currentDate);
+                                                                newDate.setMonth(newDate.getMonth() - 1);
+                                                                const newDateStr = newDate.toISOString().split('T')[0];
+                                                                setManualFormData(prev => ({ ...prev, date: newDateStr }));
+                                                            };
+
+                                                            const nextMonth = () => {
+                                                                const newDate = new Date(currentDate);
+                                                                newDate.setMonth(newDate.getMonth() + 1);
+                                                                const newDateStr = newDate.toISOString().split('T')[0];
+                                                                setManualFormData(prev => ({ ...prev, date: newDateStr }));
+                                                            };
+
+                                                            const selectDay = (d) => {
+                                                                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                                                                setManualFormData(prev => ({ ...prev, date: dateStr }));
+                                                                setShowCalendar(false);
+                                                            };
+
+                                                            const days = [];
+                                                            for (let i = 0; i < startingDayOfWeek; i++) {
+                                                                days.push(null);
+                                                            }
+                                                            for (let i = 1; i <= daysInMonth; i++) {
+                                                                days.push(i);
+                                                            }
+
+                                                            const minDate = new Date(2026, 4, 24);
+                                                            const maxDate = new Date();
+
+                                                            return (
+                                                                <div>
+                                                                    <div className="calendar-header">
+                                                                        <button onClick={prevMonth}>← Prev</button>
+                                                                        <span>{currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}</span>
+                                                                        <button onClick={nextMonth}>Next →</button>
+                                                                    </div>
+                                                                    <div className="calendar-weekdays">
+                                                                        <div className="calendar-weekday">Sun</div>
+                                                                        <div className="calendar-weekday">Mon</div>
+                                                                        <div className="calendar-weekday">Tue</div>
+                                                                        <div className="calendar-weekday">Wed</div>
+                                                                        <div className="calendar-weekday">Thu</div>
+                                                                        <div className="calendar-weekday">Fri</div>
+                                                                        <div className="calendar-weekday">Sat</div>
+                                                                    </div>
+                                                                    <div className="calendar-days">
+                                                                        {days.map((d, idx) => {
+                                                                            if (d === null) return <div key={idx}></div>;
+                                                                            
+                                                                            const dateObj = new Date(year, month - 1, d);
+                                                                            const isDisabled = dateObj < minDate || dateObj > maxDate;
+                                                                            const isSelected = d === day;
+                                                                            const isToday = dateObj.toDateString() === new Date().toDateString();
+
+                                                                            return (
+                                                                                <button
+                                                                                    key={idx}
+                                                                                    onClick={() => !isDisabled && selectDay(d)}
+                                                                                    className={`calendar-day ${isDisabled ? 'disabled' : ''} ${isSelected ? 'selected' : ''} ${isToday && !isSelected ? 'today' : ''}`}
+                                                                                    disabled={isDisabled}
+                                                                                    style={{ pointerEvents: isDisabled ? 'none' : 'auto' }}
+                                                                                >
+                                                                                    {d}
+                                                                                </button>
+                                                                            );
+                                                                        })}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })()}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div style={{ marginBottom: '1.25rem' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    🕐 Time In (What time did you arrive?)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    value={manualFormData.clockIn}
+                                                    onChange={(e) => setManualFormData({...manualFormData, clockIn: e.target.value})}
+                                                    className="input"
+                                                    style={{ fontSize: '1rem', padding: '0.75rem' }}
+                                                />
+                                                <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.25rem' }}>Examples: 08:00 (8am), 09:30 (9:30am)</p>
+                                            </div>
+
+                                            <div style={{ marginBottom: '1.25rem' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    ☕ Break Start (optional - when did you leave for lunch?)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    value={manualFormData.breakStart}
+                                                    onChange={(e) => setManualFormData({...manualFormData, breakStart: e.target.value})}
+                                                    className="input"
+                                                    style={{ fontSize: '1rem', padding: '0.75rem' }}
+                                                />
+                                                <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.25rem' }}>Leave blank if no break</p>
+                                            </div>
+
+                                            <div style={{ marginBottom: '1.25rem' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    ✓ Break End (optional - when did you return?)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    value={manualFormData.breakEnd}
+                                                    onChange={(e) => setManualFormData({...manualFormData, breakEnd: e.target.value})}
+                                                    className="input"
+                                                    style={{ fontSize: '1rem', padding: '0.75rem' }}
+                                                />
+                                                <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.25rem' }}>Leave blank if no break</p>
+                                            </div>
+
+                                            <div style={{ marginBottom: '1.25rem' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    👋 Time Out (What time did you leave?)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    value={manualFormData.clockOut}
+                                                    onChange={(e) => setManualFormData({...manualFormData, clockOut: e.target.value})}
+                                                    className="input"
+                                                    style={{ fontSize: '1rem', padding: '0.75rem' }}
+                                                />
+                                                <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.25rem' }}>Examples: 17:00 (5pm), 17:30 (5:30pm)</p>
+                                            </div>
+
+                                            <div style={{ marginBottom: '1.5rem' }}>
+                                                <label style={{ color: '#93c5fd', fontSize: '0.875rem', fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>
+                                                    📝 Notes (optional)
+                                                </label>
+                                                <textarea
+                                                    value={manualFormData.notes}
+                                                    onChange={(e) => setManualFormData({...manualFormData, notes: e.target.value})}
+                                                    placeholder="Why manual entry? (e.g., 'Forgot to clock in')"
+                                                    className="textarea"
+                                                    style={{ height: '4rem' }}
+                                                />
+                                            </div>
+
+                                            <button
+                                                onClick={() => {
+                                                    if (!manualFormData.date) {
+                                                        alert('❌ Please click the DATE field and pick a day');
+                                                        return;
+                                                    }
+                                                    if (!manualFormData.clockIn) {
+                                                        alert('❌ Please enter Time In (arrival time)');
+                                                        return;
+                                                    }
+                                                    if (!manualFormData.clockOut) {
+                                                        alert('❌ Please enter Time Out (departure time)');
+                                                        return;
+                                                    }
+                                                    addManualEntry();
+                                                    alert('✅ Hours for ' + manualFormData.date + ' have been saved!');
+                                                    // Clear form for next entry
+                                                    setManualFormData({
+                                                        date: new Date().toISOString().split('T')[0],
+                                                        clockIn: '09:00',
+                                                        clockOut: '17:00',
+                                                        breakStart: '',
+                                                        breakEnd: '',
+                                                        notes: ''
+                                                    });
+                                                }}
+                                                className="btn btn-success"
+                                                style={{ width: '100%', padding: '1rem', fontSize: '1.125rem', fontWeight: 'bold' }}
+                                            >
+                                                ✓ SAVE THESE HOURS
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Today's Entries */}
+                                    {todayEntries.length > 0 && (
+                                        <div className="card">
+                                            <h3 style={{ color: 'white', fontWeight: 'bold', marginBottom: '1rem' }}>Today's Log</h3>
+                                            <div className="entry-log">
+                                                {todayEntries.map(entry => (
+                                                    <div key={entry.id} className="log-entry">
+                                                        <div className="log-entry-type">
+                                                            {entry.type.toUpperCase()}
+                                                            <span style={{ color: '#9ca3af', fontSize: '0.75rem', marginLeft: '0.5rem' }}>
+                                                                {entry.entryMethod === 'manual' ? '⚠ Manual' : 'Auto'}
+                                                            </span>
+                                                        </div>
+                                                        <div className="log-entry-time">{entry.time}</div>
+                                                        {entry.notes && <p style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '0.25rem' }}>{entry.notes}</p>}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* All Entries - Show Past Days Too */}
+                                    {(() => {
+                                        const allDayEntries = getEmployeeEntries(selectedEmployee);
+                                        const uniqueDates = [...new Set(allDayEntries.map(e => e.date))].sort().reverse();
+                                        if (uniqueDates.length > 1) {
+                                            return (
+                                                <div className="card">
+                                                    <h3 style={{ color: 'white', fontWeight: 'bold', marginBottom: '1rem' }}>📊 All Your Entries (May 24 - Today)</h3>
+                                                    <div style={{ maxHeight: '20rem', overflowY: 'auto' }}>
+                                                        {uniqueDates.map(date => {
+                                                            const dayEntries = allDayEntries.filter(e => e.date === date);
+                                                            const dayHours = calculateDayHours(dayEntries, date);
+                                                            return (
+                                                                <div key={date} style={{ backgroundColor: 'rgba(15, 23, 42, 0.7)', padding: '0.75rem', borderRadius: '0.375rem', marginBottom: '0.75rem', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
+                                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                                                                        <span style={{ color: 'white', fontWeight: 'bold' }}>{date}</span>
+                                                                        <span style={{ color: '#60a5fa', fontWeight: 'bold' }}>{dayHours.total}h</span>
+                                                                    </div>
+                                                                    <div style={{ fontSize: '0.75rem', color: '#d1d5db' }}>
+                                                                        {dayEntries.map(entry => (
+                                                                            <div key={entry.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                                                                                <div>
+                                                                                    <span style={{ color: '#60a5fa', fontFamily: 'monospace' }}>{entry.time}</span>
+                                                                                    <span style={{ color: '#6b7280', fontSize: '0.7rem', marginLeft: '0.5rem' }}>{entry.type}</span>
+                                                                                </div>
+                                                                                <button
+                                                                                    onClick={() => {
+                                                                                        if (confirm('Delete this entry? (' + entry.time + ' ' + entry.type + ')')) {
+                                                                                            deleteEntry(selectedEmployee, entry.id);
+                                                                                        }
+                                                                                    }}
+                                                                                    className="btn btn-danger"
+                                                                                    style={{ fontSize: '0.7rem', padding: '0.2rem 0.4rem' }}
+                                                                                >
+                                                                                    Delete
+                                                                                </button>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+                                        return null;
+                                    })()}
+                                </>
+                            ) : (
+                                <div className="alert alert-info">
+                                    Select your name to begin
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            // =====================
+            // MANAGER VIEW
+            // =====================
+            const ManagerView = () => {
+                return (
+                    <div className="container">
+                        <div className="max-w-6xl">
+                            {/* Header */}
+                            <div className="header">
+                                <div>
+                                    <h1 style={{ fontSize: '2.25rem' }}>INTER ISLAND BOAT SERVICES</h1>
+                                    <p style={{ color: '#93c5fd' }}>Manager Dashboard - {currentPayPeriod.label}</p>
+                                </div>
+                                <button className="btn btn-secondary" onClick={() => setMode('employee')}>
+                                    Back to Employee
+                                </button>
+                            </div>
+
+                            {/* Employee Management Section */}
+                            <div className="card" style={{ marginBottom: '2rem' }}>
+                                <h2 style={{ color: 'white', fontWeight: 'bold', fontSize: '1.25rem', marginBottom: '1.5rem' }}>
+                                    Employee Management
+                                </h2>
+
+                                {/* Add Employee */}
+                                {!showAddEmployee ? (
+                                    <button
+                                        onClick={() => setShowAddEmployee(true)}
+                                        className="btn btn-primary"
+                                        style={{ marginBottom: '1.5rem' }}
+                                    >
+                                        + Add New Employee
+                                    </button>
+                                ) : (
+                                    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                        <input
+                                            type="text"
+                                            value={newEmployeeName}
+                                            onChange={(e) => setNewEmployeeName(e.target.value)}
+                                            onKeyPress={(e) => { if (e.key === 'Enter') addEmployee(); }}
+                                            placeholder="Employee name..."
+                                            className="input"
+                                            style={{ flex: 1, marginBottom: 0, minWidth: '200px' }}
+                                            autoFocus
+                                        />
+                                        <button
+                                            onClick={addEmployee}
+                                            className="btn btn-success"
+                                        >
+                                            Add
+                                        </button>
+                                        <button
+                                            onClick={() => setShowAddEmployee(false)}
+                                            className="btn btn-secondary"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Employee List */}
+                                {employees.length > 0 && (
+                                    <div style={{ marginTop: '2rem' }}>
+                                        <h3 style={{ color: '#93c5fd', fontSize: '1rem', marginBottom: '1rem', fontWeight: 'bold' }}>
+                                            Your Employees ({employees.length})
+                                        </h3>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
+                                            {employees.map(emp => (
+                                                <div key={emp} style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '1rem', borderRadius: '0.5rem', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
+                                                    {editingEmployee === emp ? (
+                                                        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                                            <input
+                                                                type="text"
+                                                                value={editingName}
+                                                                onChange={(e) => setEditingName(e.target.value)}
+                                                                className="input"
+                                                                style={{ marginBottom: 0, flex: 1 }}
+                                                                autoFocus
+                                                            />
+                                                            <button
+                                                                onClick={() => updateEmployeeName(emp, editingName)}
+                                                                className="btn btn-success"
+                                                                style={{ fontSize: '0.75rem', padding: '0.5rem' }}
+                                                            >
+                                                                Save
+                                                            </button>
+                                                            <button
+                                                                onClick={() => { setEditingEmployee(null); setEditingName(''); }}
+                                                                className="btn btn-secondary"
+                                                                style={{ fontSize: '0.75rem', padding: '0.5rem' }}
+                                                            >
+                                                                Cancel
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            <p style={{ color: 'white', fontWeight: 'bold', marginBottom: '0.75rem' }}>{emp}</p>
+                                                            <div className="employee-actions">
+                                                                <button
+                                                                    onClick={() => { setEditingEmployee(emp); setEditingName(emp); }}
+                                                                    className="btn btn-edit"
+                                                                >
+                                                                    ✏️ Edit Name
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => deleteEmployee(emp)}
+                                                                    className="btn btn-danger"
+                                                                    style={{ padding: '0.5rem 0.75rem', fontSize: '0.75rem' }}
+                                                                >
+                                                                    🗑️ Delete
+                                                                </button>
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Export Section */}
+                            <div className="export-section">
+                                <div className="export-title">📥 Payroll Export</div>
+                                <div className="export-buttons">
+                                    <button onClick={downloadExcel} className="btn btn-success" style={{ width: '100%', justifyContent: 'center' }}>
+                                        Download Excel
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Anomalies */}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+                                {employees.map(emp => {
+                                    const anom = detectAnomalies(emp, currentPayPeriod);
+                                    if (anom.length === 0) return null;
+                                    return (
+                                        <div key={emp} className="anomaly-card">
+                                            <div className="anomaly-title">⚠️ {emp}</div>
+                                            <ul className="anomaly-list">
+                                                {anom.map((a, idx) => (
+                                                    <li key={idx}>
+                                                        {a.type === 'pending_approval' && `${a.count} entries pending approval`}
+                                                        {a.type === 'zero_hours' && `No hours on ${a.date}`}
+                                                        {a.type === 'missing_clock_out' && `${a.count} missing clock outs`}
+                                                        {a.type === 'manual_entries' && `${a.count} manual entries`}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Employee Hours Table */}
+                            {employees.length > 0 && (
+                                <div className="card">
+                                    <h2 style={{ color: 'white', fontWeight: 'bold', fontSize: '1.25rem', marginBottom: '1.5rem' }}>
+                                        Pay Period Hours
+                                    </h2>
+                                    <div style={{ overflowX: 'auto' }}>
+                                        <table className="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Employee</th>
+                                                    <th style={{ textAlign: 'right' }}>Hours</th>
+                                                    <th style={{ textAlign: 'right' }}>Status</th>
+                                                    <th style={{ textAlign: 'center' }}>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {employees.map(emp => {
+                                                    const hours = calculatePayPeriodHours(emp, currentPayPeriod);
+                                                    const anom = detectAnomalies(emp, currentPayPeriod);
+                                                    return (
+                                                        <tr key={emp}>
+                                                            <td>{emp}</td>
+                                                            <td style={{ textAlign: 'right', fontSize: '1.5rem', fontWeight: 'bold' }}>{hours}</td>
+                                                            <td style={{ textAlign: 'right' }}>
+                                                                <span className={anom.length > 0 ? 'status-review' : 'status-ok'}>
+                                                                    {anom.length > 0 ? '⚠ Review' : '✓ OK'}
+                                                                </span>
+                                                            </td>
+                                                            <td style={{ textAlign: 'center' }}>
+                                                                <button
+                                                                    onClick={() => setSelectedManagerEmployee(selectedManagerEmployee === emp ? '' : emp)}
+                                                                    className="btn btn-primary"
+                                                                    style={{ fontSize: '0.875rem' }}
+                                                                >
+                                                                    {selectedManagerEmployee === emp ? 'Hide' : 'View'}
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Detailed Employee View */}
+                            {selectedManagerEmployee && (
+                                <div className="card" style={{ marginTop: '2rem', backgroundColor: 'rgba(59, 130, 246, 0.1)', borderLeft: '4px solid #3b82f6' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                                        <h2 style={{ color: 'white', fontWeight: 'bold', fontSize: '1.25rem', margin: 0 }}>
+                                            {selectedManagerEmployee} - Detailed Log
+                                        </h2>
+                                        <button
+                                            onClick={() => setSelectedManagerEmployee('')}
+                                            className="btn btn-secondary"
+                                            style={{ fontSize: '0.875rem' }}
+                                        >
+                                            ✕ Close
+                                        </button>
+                                    </div>
+                                    <div style={{ maxHeight: '24rem', overflowY: 'auto' }}>
+                                        {(() => {
+                                            const entries = getEmployeeEntries(selectedManagerEmployee);
+                                            const periodEntries = entries.filter(e => {
+                                                const entryDate = new Date(e.date);
+                                                return entryDate >= currentPayPeriod.start && entryDate <= currentPayPeriod.end;
+                                            });
+                                            const uniqueDates = [...new Set(periodEntries.map(e => e.date))].sort().reverse();
+
+                                            if (uniqueDates.length === 0) {
+                                                return <p style={{ color: '#93c5fd' }}>No entries for this pay period</p>;
+                                            }
+
+                                            return uniqueDates.map(date => {
+                                                const dayEntries = periodEntries.filter(e => e.date === date);
+                                                const dayHours = calculateDayHours(dayEntries, date);
+
+                                                return (
+                                                    <div key={date} style={{ backgroundColor: '#0f172a', padding: '1rem', borderRadius: '0.375rem', marginBottom: '1rem', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
+                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                                                            <span style={{ color: 'white', fontWeight: 'bold' }}>{date}</span>
+                                                            <span style={{ color: '#93c5fd', fontWeight: 'bold' }}>{dayHours.total}h</span>
+                                                        </div>
+                                                        <div style={{ fontSize: '0.875rem' }}>
+                                                            {dayEntries.map(entry => (
+                                                                <div key={entry.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', color: '#d1d5db' }}>
+                                                                    <div>
+                                                                        <span style={{ color: '#60a5fa', fontFamily: 'monospace' }}>{entry.time}</span>
+                                                                        <span style={{ color: '#6b7280', fontSize: '0.75rem', marginLeft: '0.5rem' }}>{entry.type}</span>
+                                                                        {entry.entryMethod === 'manual' && <span style={{ color: '#facc15', fontSize: '0.75rem', marginLeft: '0.5rem' }}>Manual</span>}
+                                                                        {entry.approvalStatus === 'pending' && <span style={{ color: '#fbbf24', fontSize: '0.75rem', marginLeft: '0.5rem' }}>Pending</span>}
+                                                                    </div>
+                                                                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                                                        {editingEntry === entry.id ? (
+                                                                            <>
+                                                                                <input
+                                                                                    type="time"
+                                                                                    value={editingEntryData.time}
+                                                                                    onChange={(e) => setEditingEntryData({...editingEntryData, time: e.target.value})}
+                                                                                    className="input"
+                                                                                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem', marginBottom: 0, flex: 1 }}
+                                                                                />
+                                                                                <button
+                                                                                    onClick={() => saveEditedEntry(selectedManagerEmployee, entry.id)}
+                                                                                    className="btn btn-success"
+                                                                                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                                <button
+                                                                                    onClick={cancelEditingEntry}
+                                                                                    className="btn btn-secondary"
+                                                                                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                            </>
+                                                                        ) : (
+                                                                            <>
+                                                                                <button
+                                                                                    onClick={() => startEditingEntry(entry)}
+                                                                                    className="btn btn-edit"
+                                                                                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                                                                                >
+                                                                                    Edit
+                                                                                </button>
+                                                                                {entry.approvalStatus === 'pending' && (
+                                                                                    <button
+                                                                                        onClick={() => approveManualEntry(selectedManagerEmployee, entry.id)}
+                                                                                        className="btn btn-success"
+                                                                                        style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                                                                                    >
+                                                                                        Approve
+                                                                                    </button>
+                                                                                )}
+                                                                                <button
+                                                                                    onClick={() => deleteEntry(selectedManagerEmployee, entry.id)}
+                                                                                    className="btn btn-danger"
+                                                                                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                                                                                >
+                                                                                    Delete
+                                                                                </button>
+                                                                            </>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                        {dayEntries.some(e => e.notes) && (
+                                                            <div style={{ marginTop: '0.75rem', padding: '0.5rem', backgroundColor: '#0f172a', borderRadius: '0.375rem', borderLeft: '2px solid #facc15' }}>
+                                                                <p style={{ color: '#facc15', fontSize: '0.75rem', marginBottom: '0.25rem' }}>Notes:</p>
+                                                                {dayEntries.filter(e => e.notes).map(e => (
+                                                                    <p key={e.id} style={{ color: '#d1d5db', fontSize: '0.75rem' }}>{e.notes}</p>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            });
+                                        })()}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            return mode === 'employee' ? <EmployeeView /> : <ManagerView />;
+        }
+
+        ReactDOM.render(<TimeTrackingApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
